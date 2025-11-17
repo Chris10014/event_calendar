@@ -6,13 +6,13 @@ WORKDIR /app
 
 # Dependencies installieren
 COPY package.json package-lock.json ./
-RUN npm install
+RUN npm ci
 
 # Source Code kopieren
 COPY . .
 
-# Backend-Port (z.B. Express-Server)
-EXPOSE 8000
+# Backend-Port
+EXPOSE 5000
 
-# Start-Befehl für Backend
-CMD ["npm", "start"]
+# Start-Befehl für Produktion
+CMD ["node", "index.js"]
