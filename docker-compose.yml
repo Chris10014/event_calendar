@@ -24,23 +24,23 @@ services:
     working_dir: /app
     volumes:
       - ./backend:/app
-      - node_modules:/app/node_modules   # Wichtig, damit node_modules bestehen bleiben
+      - node_modules:/app/node_modules
     environment:
       - NODE_ENV=${NODE_ENV}
       - DB_HOST=${DB_HOST}
       - DB_USER=${DB_USER}
-      - DB_PASS=${DB_PASS}
-      - DB_NAME=${DB_NAME}
+      - DB_PASS=${DB_PASSWORD}   # angepasst an .env: DB_PASSWORD
+      - DB_NAME=${DATABASE}      # angepasst an .env: DATABASE
 
   db:
     image: mysql:8.0
     container_name: event_calendar_db
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}        # aus .env DB_PASSWORD
+      MYSQL_DATABASE: ${DATABASE}                 # aus .env DATABASE
+      MYSQL_USER: ${DB_USER}                      # aus .env DB_USER
+      MYSQL_PASSWORD: ${DB_PASSWORD}              # aus .env DB_PASSWORD
     ports:
       - "3307:3306"
     volumes:
@@ -51,7 +51,7 @@ services:
     ports:
       - "8080:80"
     environment:
-      PMA_HOST: db
+      PMA_HOST: event_calendar_db
       PMA_PORT: 3306
 
 volumes:

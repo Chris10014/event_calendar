@@ -341,9 +341,9 @@ COLLATE = utf8mb4_0900_ai_ci;
 
 
 -- -----------------------------------------------------
--- Table `event_calendar`.`sportevents`
+-- Table `event_calendar`.`sport_events`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `event_calendar`.`sportevents` (
+CREATE TABLE IF NOT EXISTS `event_calendar`.`sport_events` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `name` VARCHAR(255) NOT NULL,
   `host_id` INT NOT NULL,
@@ -385,17 +385,17 @@ CREATE TABLE IF NOT EXISTS `event_calendar`.`sportevents` (
   INDEX `host_id` (`host_id` ASC) VISIBLE,
   INDEX `country_id` (`country_id` ASC) VISIBLE,
   INDEX `owner_id` (`owner_id` ASC) VISIBLE,
-  CONSTRAINT `sportevents_ibfk_70`
+  CONSTRAINT `sport_events_ibfk_70`
     FOREIGN KEY (`host_id`)
     REFERENCES `event_calendar`.`teams` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `sportevents_ibfk_71`
+  CONSTRAINT `sport_events_ibfk_71`
     FOREIGN KEY (`country_id`)
     REFERENCES `event_calendar`.`countries` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `sportevents_ibfk_72`
+  CONSTRAINT `sport_events_ibfk_72`
     FOREIGN KEY (`owner_id`)
     REFERENCES `event_calendar`.`users` (`id`)
     ON DELETE CASCADE
@@ -411,7 +411,7 @@ COLLATE = utf8mb4_0900_ai_ci;
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `event_calendar`.`races` (
   `id` INT NOT NULL AUTO_INCREMENT,
-  `sportEvent_id` INT NOT NULL,
+  `sport_event_id` INT NOT NULL,
   `name` VARCHAR(255) NOT NULL,
   `competition` TINYINT(1) NULL DEFAULT '1',
   `sport_id` INT NOT NULL,
@@ -419,21 +419,21 @@ CREATE TABLE IF NOT EXISTS `event_calendar`.`races` (
   `created_at` DATETIME NOT NULL,
   `updated_at` DATETIME NOT NULL,
   PRIMARY KEY (`id`),
-  INDEX `sportEvent_id` (`sportEvent_id` ASC) VISIBLE,
+  INDEX `sport_event_id` (`sport_event_id` ASC) VISIBLE,
   INDEX `sport_id` (`sport_id` ASC) VISIBLE,
   CONSTRAINT `races_ibfk_1`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `races_ibfk_3`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `races_ibfk_5`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
   CONSTRAINT `races_ibfk_6`
@@ -477,135 +477,135 @@ COLLATE = utf8mb4_0900_ai_ci;
 
 
 -- -----------------------------------------------------
--- Table `event_calendar`.`eventdates`
+-- Table `event_calendar`.`event_dates`
 -- -----------------------------------------------------
-CREATE TABLE IF NOT EXISTS `event_calendar`.`eventdates` (
+CREATE TABLE IF NOT EXISTS `event_calendar`.`event_dates` (
   `id` INT NOT NULL AUTO_INCREMENT,
-  `sportEvent_id` INT NOT NULL,
+  `sport_event_id` INT NOT NULL,
   `start` DATETIME NOT NULL,
   `end` DATETIME NULL DEFAULT NULL,
   `created_at` DATETIME NOT NULL,
   `updated_at` DATETIME NOT NULL,
   PRIMARY KEY (`id`),
-  INDEX `sportEvent_id` (`sportEvent_id` ASC) VISIBLE,
-  CONSTRAINT `eventdates_ibfk_1`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  INDEX `sport_event_id` (`sport_event_id` ASC) VISIBLE,
+  CONSTRAINT `event_dates_ibfk_1`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_10`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_10`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_11`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_11`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_12`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_12`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_13`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_13`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_14`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_14`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_15`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_15`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_16`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_16`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_17`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_17`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_18`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_18`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_19`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_19`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_2`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_2`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_20`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_20`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_21`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_21`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_22`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_22`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_23`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_23`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_24`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_24`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_3`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_3`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_4`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_4`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_5`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_5`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_6`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_6`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_7`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_7`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_8`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_8`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE,
-  CONSTRAINT `eventdates_ibfk_9`
-    FOREIGN KEY (`sportEvent_id`)
-    REFERENCES `event_calendar`.`sportevents` (`id`)
+  CONSTRAINT `event_dates_ibfk_9`
+    FOREIGN KEY (`sport_event_id`)
+    REFERENCES `event_calendar`.`sport_events` (`id`)
     ON DELETE CASCADE
     ON UPDATE CASCADE)
 ENGINE = InnoDB

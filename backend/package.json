@@ -1,5 +1,5 @@
 {
-  "name": "event_calendar_backend",
+  "name": "event_calendar",
   "version": "1.0.0",
   "description": "REST API for sport events calendar",
   "main": "index.js",
@@ -10,8 +10,7 @@
     "seed-all": "npx sequelize-cli db:seed:all",
     "seed-one-file": "npx sequelize db:seed --seed <seeder-file.js>",
     "create-seed": "npx sequelize-cli seed:generate --name <table-seeder>",
-    "start": "node index.js",
-    "dev": "nodemon index.js"
+    "start": "nodemon index"
   },
   "author": "Christoph Lansche",
   "license": "ISC",

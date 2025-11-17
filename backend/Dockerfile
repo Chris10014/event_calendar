@@ -1,18 +1,23 @@
-# Node-Basisimage wählen
+# Basis-Image mit Node.js
 FROM node:20-alpine
 
 # Arbeitsverzeichnis im Container
 WORKDIR /app
 
-# Dependencies installieren
+# Nur package.json und package-lock.json kopieren für schnelles Caching
 COPY package.json package-lock.json ./
+
+# Abhängigkeiten installieren
 RUN npm ci
 
-# Source Code kopieren
+# gesamten restlichen Quellcode kopieren
 COPY . .
 
-# Backend-Port
+# Falls du eine .env Datei hast - optionale Kopie (oder bessere Volumes verwenden)
+# COPY .env ./
+
+# Port 5000 freigeben (Backend läuft hier)
 EXPOSE 5000
 
-# Start-Befehl für Produktion
+# Start-Befehl für den Backend-Server
 CMD ["node", "index.js"]
