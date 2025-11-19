@@ -11,7 +11,7 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
     */
-   return queryInterface.bulkInsert("Teams", [
+   return queryInterface.bulkInsert("teams", [
      {
        team_name: "TSG Eppstein",
        postal_code: "65817",
@@ -62,6 +62,6 @@ module.exports = {
      * Example:
      * await queryInterface.bulkDelete('People', null, {});
      */
-    return queryInterface.bulkDelete("Teams", null, {});
+    return queryInterface.bulkDelete("teams", null, {});
   }
 };

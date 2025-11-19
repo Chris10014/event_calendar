@@ -8,7 +8,7 @@ module.exports = {  async up (queryInterface, Sequelize) {    /**
      *   isBetaMember: false
      * }], {});
     */
-   return queryInterface.bulkInsert("Countries", [
+   return queryInterface.bulkInsert("countries", [
      {            
        country_code: "AF",
        phone_code: "93",
@@ -3042,6 +3042,6 @@ module.exports = {  async up (queryInterface, Sequelize) {    /**
      * Example:
      * await queryInterface.bulkDelete('People', null, {});
      */
-    return queryInterface.bulkDelete("Countries", null, {});
+    return queryInterface.bulkDelete("countries", null, {});
   }
 };

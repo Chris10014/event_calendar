@@ -11,7 +11,7 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
     */
-   return queryInterface.bulkInsert("Roles", [
+   return queryInterface.bulkInsert("roles", [
      {
        name: "user",
        description: "A registered user.",
@@ -59,6 +59,6 @@ module.exports = {
      * Example:
      * await queryInterface.bulkDelete('People', null, {});
      */
-    return queryInterface.bulkDelete("Roles", null, {});
+    return queryInterface.bulkDelete("roles", null, {});
   }
 };

@@ -11,7 +11,7 @@ module.exports = {
      *   isBetaMember: false
      * }], {});
      */
-    return queryInterface.bulkInsert("Sports", [
+    return queryInterface.bulkInsert("sports", [
       {
         code: "swi",
         sport_de: "Schwimmen",
