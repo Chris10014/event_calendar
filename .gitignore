@@ -35,4 +35,3 @@ backend/build/
 **/coverage/
 frontend/coverage/
 backend/coverage/
-config/config.json
