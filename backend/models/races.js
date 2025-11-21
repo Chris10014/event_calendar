@@ -1,52 +1,56 @@
-const Sequelize = require("sequelize");
-const sequelize = require("../services/database");
-const Sports = require("./sports");
-const Courses = require("./courses");
+"use strict";
 
-const Races = sequelize.define(
-  "races",
-  {
-    sportEvent_id: {
-      type: Sequelize.INTEGER,
-      allowNull: false,
+const { Model, DataTypes } = require("sequelize");
+
+module.exports = (sequelize) => {
+  class Races extends Model {}
+
+  Races.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false,
+      },
+      sport_event_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      competition: {
+        type: DataTypes.BOOLEAN,
+        allowNull: true,
+        defaultValue: true,
+      },
+      sport_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      virtual: {
+        type: DataTypes.BOOLEAN,
+        allowNull: true,
+        defaultValue: false,
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
     },
-    name: {
-      type: Sequelize.STRING,
-      allowNull: false,
-    },
-    competition: {
-      type: Sequelize.BOOLEAN,
-      defaultValue: true
-    },
-    sport_id: {
-      type: Sequelize.INTEGER,
-      allowNull: false
-    },
-    virtual: {
-      type: Sequelize.BOOLEAN,
-      defaultValue: false
+    {
+      sequelize,
+      modelName: "Races",
+      tableName: "races",
+      timestamps: false,
     }
-  },
-  {
-    timestamps: true,
-    createdAt: "created_at", // alias createdAt as created_at
-    updatedAt: "updated_at", // alias updatedAt as updated_at
-  }
-);
+  );
 
-//Relations
-Sports.hasMany(Races, {
-  foreignKey: "sport_id"
-});
-Races.belongsTo(Sports, {
-  foreignKey: "sport_id"
-});
-
-Races.hasMany(Courses, {
-  foreignKey: "race_id",
-});
-Courses.belongsTo(Races, {
-  foreignKey: "race_id",
-});
-
-module.exports = Races;
+  return Races;
+};

@@ -1,125 +1,133 @@
-const Races = require("../models/races");
-const SportEvents = require("../models/sportEvents");
-const Sports = require("../models/sports");
+const db = require("../models");
+const Races = db.Races;
+const SportEvents = db.SportEvents;
+const Sports = db.Sports;
 
-//index
-exports.index = ((res, req, next) => {
-    res.sendStatus(200);
-});
+/**
+ * Index-Handler (optional, zeigt API ist erreichbar)
+ */
+exports.index = (req, res, next) => {
+  res.sendStatus(200);
+};
 
-//get all Races
-exports.getAllRaces = ((req,res, next) => {
-    Races.findAll({ where: req.query, 
+/**
+ * Alle Rennen mit zugehörigen Modellen abrufen
+ */
+exports.getAllRaces = async (req, res, next) => {
+  try {
+    const races = await Races.findAll({
+      where: req.query,
       include: [
-      { model: SportEvents},
-      { model: Sports, attributes: { exclude: [ "created_at", "updated_at" ]}}
-      ]})
-      .then(
-        (races) => {
-          res.statusCode = 200;
-          res.setHeader("Content-Type", "application/json");
-          res.json(races);
+        { model: SportEvents },
+        {
+          model: Sports,
+          as: "sport",
+          attributes: { exclude: ["created_at", "updated_at"] },
         },
-        (err) => next(err)
-      )
-      .catch((err) => next(err));
-});
-
-//create a new Race 
-exports.createRace = ((req, res, next) => {
-  if(!Object.keys(req.body).length) {
-    console.log("empty request", req.body);
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "application/json");
-    res.send("Data is missing.");
-    return;
+      ],
+    });
+    res.status(200).json(races);
+  } catch (err) {
+    next(err);
   }
-    Races.create(req.body)
-      .then(
-        (race) => {
-          console.log("Race created: ", race);
-          res.statusCode = 200;
-          res.setHeader("Content-Type", "application/json");
-          res.json(race);
-        },
-        (err) => next(err)
-      )
-      .catch((err) => next(err));
-});
+};
 
-//update one Race
-exports.updateRace = ((req, res, next) => {
-    res.statusCode = 403;
-    res.end("PUT operation not supported on /races");
-});
+/**
+ * Neues Rennen anlegen, prüft Body auf Daten
+ */
+exports.createRace = async (req, res, next) => {
+  if (!Object.keys(req.body).length) {
+    return res.status(400).json({ message: "Data is missing." });
+  }
+  try {
+    const race = await Races.create(req.body);
+    console.log("Race created:", race);
+    res.status(201).json(race);
+  } catch (err) {
+    next(err);
+  }
+};
 
-//delete Races
+/**
+ * PUT auf Basisroute nicht erlaubt
+ */
+exports.updateRace = (req, res, next) => {
+  res.status(403).send("PUT operation not supported on /races");
+};
+
+/**
+ * DELETE auf Basisroute nicht erlaubt ohne Query
+ */
 exports.deleteRaces = (req, res, next) => {
-  if (Object.entries(req.query).length == 0) {
-    res.statusCode = 403;
-    res.end("Delete is not supported on /races.");
+  if (Object.entries(req.query).length === 0) {
+    return res
+      .status(403)
+      .send("Delete is not supported on /races without query parameters.");
   }
-  res.statusCode = 403;
-  res.end("Delete is not supported on /races.");
+  res.status(403).send("Delete operation not supported.");
 };
 
-//get one Race by Id
-exports.getRaceById = ((req, res, next) => {
-    Races.findByPk(req.params.raceId, { include: Countries })
-      .then((race) => {
-        res.statusCode = 200;
-        res.setHeader("Content-Type", "application/json");
-        res.json(race);
-      })
-      .catch((err) => next(err));
-});
+/**
+ * Einzelnes Rennen anhand Id abrufen (inklusive Countries falls gesetzt)
+ */
+exports.getRaceById = async (req, res, next) => {
+  try {
+    const race = await Races.findByPk(req.params.raceId, {
+      include: db.Countries,
+    });
+    if (!race) {
+      return res
+        .status(404)
+        .json({ message: `No Race with Id ${req.params.raceId} found.` });
+    }
+    res.status(200).json(race);
+  } catch (err) {
+    next(err);
+  }
+};
 
-//create a race with an Id
+/**
+ * POST mit Id wird nicht unterstützt
+ */
 exports.createRaceWithId = (req, res, next) => {
-  res.statusCode = 403;
-  res.end("PUT operation not supported on /races/:raceId");
+  res.status(403).send("POST operation not supported on /races/:raceId");
 };
 
-//update one race by Id 
-exports.updateRaceById = (req, res, next) => {
-  let raceId = req.params.raceId;
-
-  Races.findByPk(raceId).then((race) => {
+/**
+ * Rennen anhand Id aktualisieren mit Fehlerbehandlung
+ */
+exports.updateRaceById = async (req, res, next) => {
+  try {
+    const race = await Races.findByPk(req.params.raceId);
     if (!race) {
-      res.statusCode = 200;
-      res.setHeader("Content-Type", "application/json");
-      res.send(`No Race with Id ${raceId} found.`);
-      return;
+      return res
+        .status(404)
+        .json({ message: `No Race with Id ${req.params.raceId} found.` });
     }
-    race
-      .update(req.body)
-      .then(
-        (race) => {
-          res.statusCode = 200;
-          res.setHeader("Content-Type", "application/json");
-          res.json(race);
-        },
-        (err) => next(err)
-      )
-      .catch((err) => next(err));
-  });
+    const updated = await race.update(req.body);
+    res.status(200).json(updated);
+  } catch (err) {
+    next(err);
+  }
 };
 
-//delete a race by Id
-exports.deleteRaceById = (req, res, next) => {
-  let raceId = req.params.raceId;
-
-  Races.findByPk(raceId).then((race) => {
+/**
+ * Rennen anhand Id löschen mit Fehlerbehandlung
+ */
+exports.deleteRaceById = async (req, res, next) => {
+  try {
+    const race = await Races.findByPk(req.params.raceId);
     if (!race) {
-      res.statusCode = 200;
-      res.setHeader("Content-Type", "application/json");
-      res.send(`No Race with Id ${raceId} found.`);
-      return;
+      return res
+        .status(404)
+        .json({ message: `No Race with Id ${req.params.raceId} found.` });
     }
-    race.destroy();
-    console.log(`Race with id ${raceId} deleted.`);
-    res.statusCode = 200;
-    res.setHeader("Content-Type", "application/json");
-    res.send(`Race with Id ${raceId} deleted.`);
-  });
+    await race.destroy();
+    console.log(`Race with id ${req.params.raceId} deleted.`);
+    res
+      .status(200)
+      .json({ message: `Race with Id ${req.params.raceId} deleted.` });
+  } catch (err) {
+    next(err);
+  }
 };

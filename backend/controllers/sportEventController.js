@@ -1,18 +1,19 @@
 "use strict";
 
-const SportEvents = require("../models/sportEvents");
-const Countries = require("../models/countries");
-const Teams = require("../models/teams");
-const Users = require("../models/users");
-const EventDates = require("../models/eventDates");
-const Races = require("../models/races");
-const Sports = require("../models/sports");
-const Courses = require("../models/courses");
+const db = require("../models");
+const SportEvents = db.SportEvents;
+const Countries = db.Countries;
+const Teams = db.Teams;
+const Users = db.Users;
+const EventDates = db.EventDates;
+const Races = db.Races;
+const Sports = db.Sports;
+const Courses = db.Courses;
 
 //index
-exports.index = ((res, req, next) => {
-    res.sendStatus(200);
-});
+exports.index = (req, res, next) => {
+  res.sendStatus(200);
+};
 
 //get all SportEvents
 exports.getAllSportEvents = ((req,res, next) => {

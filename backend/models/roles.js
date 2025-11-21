@@ -1,33 +1,43 @@
-const Sequelize = require("sequelize");
-const sequelize = require("../services/database");
+"use strict";
 
-const Roles = sequelize.define(
-  "roles",
-  {
-    name: {
-      type: Sequelize.STRING,
-      allowNull: false,
-      validate: {
-        isUnique(value) {
-          return Roles.findOne({ where: { name: value } }).then((name) => {
-            if (name) {
-              throw new Error("Role with name " + value + " already exists.");
-            }
-          });
-        },
+const { Model, DataTypes } = require("sequelize");
+
+module.exports = (sequelize) => {
+  class Roles extends Model {}
+
+  Roles.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false,
       },
-      unique: true,
+      name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+        unique: true,
+      },
+      description: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
     },
-    description: {
-      type: Sequelize.STRING,
-      allowNull: true,
-    },
-  },
-  {
-    timestamps: true,
-    createdAt: "created_at", // alias createdAt as created_at
-    updatedAt: "updated_at", // alias updatedAt as updated_at
-  }
-);
+    {
+      sequelize,
+      modelName: "Roles",
+      tableName: "roles",
+      timestamps: false,
+    }
+  );
 
-module.exports = Roles;
+  return Roles;
+};

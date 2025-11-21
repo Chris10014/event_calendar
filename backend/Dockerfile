@@ -13,9 +13,6 @@ RUN npm ci
 # gesamten restlichen Quellcode kopieren
 COPY . .
 
-# Falls du eine .env Datei hast - optionale Kopie (oder bessere Volumes verwenden)
-# COPY .env ./
-
 # Port 5000 freigeben (Backend läuft hier)
 EXPOSE 5000
 

@@ -1,24 +1,39 @@
-"use strict"
-
 const express = require("express");
+const router = express.Router();
 const eventDateController = require("../controllers/eventDateController");
-const authMiddleware = require("../middlewares/auth");
-const { isAllowedToCreateEventDates, isAllowedToHandleEventDatesById } = require("../middlewares/accessControls/eventDatesResource");
-const eventDateRouter = express.Router();
-eventDateRouter.use(express.json());
+const cors = require("./cors"); // falls CORS Middleware vorhanden ist
+const authMiddleware = require("../middlewares/auth"); // falls Auth erforderlich ist
 
-eventDateRouter
-  .route("/api/v1/eventDates", eventDateController.index)
-  .get(eventDateController.getAllEventDates)
-  .post(authMiddleware.isLoggedIn, isAllowedToCreateEventDates, eventDateController.createEventDate)
-  .put(authMiddleware.isLoggedIn, eventDateController.updateEventDate) //Not supported
-  .delete(authMiddleware.isLoggedIn, eventDateController.deleteEventDates); //Not supported
+// Routen für /api/v1/eventdates
 
-eventDateRouter
-  .route("/api/v1/eventDates/:eventDateId")
-  .get(eventDateController.getEventDateById)
-  .post(authMiddleware.isLoggedIn, eventDateController.createEventDateWithId) //Not supported
-  .put(authMiddleware.isLoggedIn, isAllowedToHandleEventDatesById("update"), eventDateController.updateEventDateById)
-  .delete(authMiddleware.isLoggedIn, isAllowedToHandleEventDatesById("delete"), eventDateController.deleteEventDateById);
+// Alle EventDates abrufen (public)
+router.get("/", cors.cors, eventDateController.getAllEventDates);
 
-module.exports = eventDateRouter;
+// Neues EventDate anlegen (authentifizierte Nutzer)
+router.post(
+  "/",
+  cors.corsWithOptions,
+  authMiddleware.isLoggedIn,
+  eventDateController.createEventDate
+);
+
+// Einzelnes EventDate über ID abrufen (public)
+router.get("/:eventDateId", cors.cors, eventDateController.getEventDateById);
+
+// EventDate mit ID aktualisieren (authentifizierte Nutzer)
+router.put(
+  "/:eventDateId",
+  cors.corsWithOptions,
+  authMiddleware.isLoggedIn,
+  eventDateController.updateEventDateById
+);
+
+// EventDate mit ID löschen (authentifizierte Nutzer)
+router.delete(
+  "/:eventDateId",
+  cors.corsWithOptions,
+  authMiddleware.isLoggedIn,
+  eventDateController.deleteEventDateById
+);
+
+module.exports = router;

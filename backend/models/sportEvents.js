@@ -1,104 +1,75 @@
-const Sequelize = require("sequelize");
-const sequelize = require("../services/database");
-const Countries = require("./countries");
-const Teams = require("./teams");
-const Users = require("./users");
-const EventDates = require("./eventDates");
-const Races = require("./races");
+"use strict";
 
-const SportEvents = sequelize.define(
-  "sport_events",
-  {
-    name: {
-      type: Sequelize.STRING,
-      allowNull: false,
-      validate: {
-        isUnique(value) {
-         return SportEvents.findOne({ where: { name: value } }).then((sportEvent) => {
-            if (sportEvent) {
-                throw new Error("Sport Event " + value + " already exists.");
-              }
-          });
-        }
+const { Model, DataTypes } = require("sequelize");
+
+module.exports = (sequelize) => {
+  class SportEvents extends Model {}
+
+  SportEvents.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false,
       },
-      unique: true,
+      name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      host_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      logo: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      visual: {
+        type: DataTypes.STRING,
+        allowNull: true,
+      },
+      homepage: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      city: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+      postal_code: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      country_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      owner_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      featured: {
+        type: DataTypes.BOOLEAN,
+        allowNull: true,
+        defaultValue: false,
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
     },
-    //host is one out of the teams host_id == user_id
-    host_id: {
-      type: Sequelize.INTEGER,
-      allowNull: false,
-    },
-    logo: {
-      type: Sequelize.STRING,
-    },
-    visual: {
-      type: Sequelize.STRING,
-    },
-    homepage: {
-      type: Sequelize.STRING,
-      allowNull: false,
-    },
-    city: {
-      type: Sequelize.STRING,
-      allowNull: false,
-    },
-    postal_code: {
-      type: Sequelize.INTEGER,
-      allowNull: false,
-    },
-    country_id: {
-      type: Sequelize.INTEGER,
-      allowNull: false,
-    },
-    // Owner is one of the registered users with editor rights owner_id == user_id
-    owner_id: {
-      type: Sequelize.INTEGER,
-      allowNull: false,
-    },
-    featured: {
-      type: Sequelize.BOOLEAN,
-      defaultValue: false
-    },
-  },
-  {
-    timestamps: true,
-    createdAt: "created_at", // alias createdAt as created_at
-    updatedAt: "updated_at", // alias updatedAt as updated_at
-  }
-);
+    {
+      sequelize,
+      modelName: "SportEvents",
+      tableName: "sport_events",
+      timestamps: false,
+    }
+  );
 
-//Relations
-//host is a team
-Teams.hasMany(SportEvents, {
-  foreignKey: "host_id",
-});
-SportEvents.belongsTo(Teams, {
-  as: "host", // Alias for team is host
-  foreignKey: "host_id",
-});
-
-//owner is a registered User with at least editor rights
-Users.hasMany(SportEvents, {
-  foreignKey: "owner_id",
-});
-SportEvents.belongsTo(Users, {
-  as: "owner", // Alias for user is owner
-  foreignKey: "owner_id",
-});
-
-SportEvents.hasMany(EventDates, {
-  foreignKey: "sportEvent_id"
-});
-EventDates.belongsTo(SportEvents, {
-  foreignKey: "sportEvent_id"
-});
-
-//SportEvent has many races
-SportEvents.hasMany(Races, {
-  foreignKey: "sportEvent_id"
-});
-Races.belongsTo(SportEvents, {
-  foreignKey: "sportEvent_id"
-});
-
-module.exports = SportEvents;
+  return SportEvents;
+};

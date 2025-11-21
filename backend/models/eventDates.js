@@ -1,29 +1,46 @@
-const Sequelize = require("sequelize");
-const sequelize = require("../services/database");
-const SportEvents = require("./sportEvents");
+"use strict";
 
-const EventDates = sequelize.define(
-  "event_dates",
-  {
-    sportEvent_id: {
-      type: Sequelize.INTEGER,
-      allowNull: false
+const { Model, DataTypes } = require("sequelize");
+
+module.exports = (sequelize) => {
+  class EventDates extends Model {}
+
+  EventDates.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false,
+      },
+      sport_event_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      start: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
+      end: {
+        type: DataTypes.DATE,
+        allowNull: true,
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
     },
-    start: {
-      type: Sequelize.DATE,
-      allowNull: false,
-    },
-    end: {
-      type: Sequelize.DATE,
-      allowNull: true
+    {
+      sequelize,
+      modelName: "EventDates",
+      tableName: "event_dates",
+      timestamps: false,
     }
-  },
-  {
-    timestamps: true,
-    createdAt: "created_at", // alias createdAt as created_at
-    updatedAt: "updated_at", // alias updatedAt as updated_at
-  }
-);
+  );
 
-
-module.exports = EventDates;
+  return EventDates;
+};

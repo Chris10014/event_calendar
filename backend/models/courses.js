@@ -1,39 +1,46 @@
-const Sequelize = require("sequelize");
-const sequelize = require("../services/database");
-const Races = require("./races");
-const Sports = require("./sports");
+"use strict";
 
-const Courses = sequelize.define(
-  "courses",
-  {
-    sport_id: {
-      type: Sequelize.INTEGER,
-      allowNull: false
+const { Model, DataTypes } = require("sequelize");
+
+module.exports = (sequelize) => {
+  class Courses extends Model {}
+
+  Courses.init(
+    {
+      id: {
+        type: DataTypes.INTEGER,
+        primaryKey: true,
+        autoIncrement: true,
+        allowNull: false,
+      },
+      sport_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      race_id: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+      },
+      distance: {
+        type: DataTypes.DECIMAL(10, 2),
+        allowNull: false,
+      },
+      created_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
+      updated_at: {
+        type: DataTypes.DATE,
+        allowNull: false,
+      },
     },
-    race_id: {
-      type: Sequelize.INTEGER,
-      allowNull: false
-    },
-    distance: {
-      type: Sequelize.DECIMAL(10, 2),
-      allowNull: false
+    {
+      sequelize,
+      modelName: "Courses",
+      tableName: "courses",
+      timestamps: false,
     }
-  },
-  {
-    timestamps: true,
-    createdAt: "created_at", // alias createdAt as created_at
-    updatedAt: "updated_at", // alias updatedAt as updated_at
-  }
-);
+  );
 
-//Relations
-
-
-Sports.hasMany(Courses, {
-  foreignKey: "sport_id"
-});
-Courses.belongsTo(Sports, {
-  foreignKey: "sport_id"
-})
-
-module.exports = Courses;
+  return Courses;
+};

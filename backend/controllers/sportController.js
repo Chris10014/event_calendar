@@ -1,5 +1,7 @@
 "use strict";
-const Sports = require("../models/sports");
+
+const db = require("../models");
+const Sports = db.Sports;
 
 //index
 exports.index = ((res, req, next) => {

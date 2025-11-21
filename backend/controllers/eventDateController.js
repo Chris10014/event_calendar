@@ -1,106 +1,83 @@
-const EventDates = require("../models/eventDates");
-const SportEvents = require("../models/sportEvents");
+const db = require("../models");
+const EventDates = db.EventDates;
 
-//index
-exports.index = ((res, req, next) => {
-    res.sendStatus(200);
-});
-
-//get all EventDates
-exports.getAllEventDates = ((req,res, next) => {
-    EventDates.findAll({
-      where: req.query,
-      include: {
-        model: SportEvents,
-        attributes: ["created_at", "updated_at"], // { exclude: ["created_at"] }
-      },
-      order: ["id", "DESC"],
-    })
-      .then(
-        (eventDates) => {
-          res.status(200).json(eventDates);
-        },
-        (err) => next(err)
-      )
-      .catch((err) => next(err));
-});
-
-//create a new EventDate 
-exports.createEventDate = ((req, res, next) => {
-  if(!Object.keys(req.body).length) {
-    console.log("empty request", req.body);
-    res.status(400).json({success: false, status: "Empty object", error: "Data is missing."});
-    return;
+// Alle EventDates abrufen
+exports.getAllEventDates = async (req, res, next) => {
+  try {
+    const eventDates = await EventDates.findAll({ where: req.query });
+    res.status(200).json(eventDates);
+  } catch (err) {
+    next(err);
   }
-    EventDates.create(req.body)
-      .then(
-        (eventDate) => {
-          console.log("EventDate created: ", eventDate);
-          res.status(200).json(eventDate);
-        },
-        (err) => next(err)
-      )
-      .catch((err) => next(err));
-});
+};
 
-//update one EventDate
-exports.updateEventDate = ((req, res, next) => {
-    res.status(400).json({ success: false, status: "Unsupported action", message: "PUT operation not supported on /eventDates" });
-});
-
-//delete EventDates
-exports.deleteEventDates = (req, res, next) => {
-  if (Object.entries(req.query).length == 0) {
-    res.status(400).json({ success: false, status: "Unsupported action", message: "Delete is not supported on /eventDates." });
+// Einzelnes EventDate nach ID abrufen
+exports.getEventDateById = async (req, res, next) => {
+  try {
+    const eventDate = await EventDates.findByPk(req.params.eventDateId);
+    if (eventDate) {
+      res.status(200).json(eventDate);
+    } else {
+      res
+        .status(404)
+        .json({
+          message: `EventDate mit Id ${req.params.eventDateId} nicht gefunden.`,
+        });
+    }
+  } catch (err) {
+    next(err);
   }
-  res.status(400).json({ success: false, status: "Unsupported action", message: "Delete is not supported on /eventDates." });
 };
 
-//get one EventDate by Id
-exports.getEventDateById = ((req, res, next) => {
-    EventDates.findByPk(req.params.eventDateId)
-      .then((eventDate) => {
-        res.status(200).json(eventDate);
-      })
-      .catch((err) => next(err));
-});
-
-//create a eventDate with an Id
-exports.createEventDateWithId = (req, res, next) => {
-  res.status(400).json({ success: false, status: "Unsupported action", message: "PUT operation not supported on /eventDates/:eventDateId" });
+// Neues EventDate anlegen
+exports.createEventDate = async (req, res, next) => {
+  if (!Object.keys(req.body).length) {
+    return res.status(400).json({ message: "Keine Daten übermittelt." });
+  }
+  try {
+    const newEventDate = await EventDates.create(req.body);
+    res.status(201).json(newEventDate);
+  } catch (err) {
+    next(err);
+  }
 };
 
-//update one eventDate by Id 
-exports.updateEventDateById = (req, res, next) => {
-  let eventDateId = req.params.eventDateId;
-
-  EventDates.findByPk(eventDateId).then((eventDate) => {
+// EventDate aktualisieren
+exports.updateEventDateById = async (req, res, next) => {
+  try {
+    const eventDate = await EventDates.findByPk(req.params.eventDateId);
     if (!eventDate) {
-      res.status(200).json({ message: `No EventDate with Id ${eventDateId} found.` });
-      return;
+      return res
+        .status(404)
+        .json({
+          message: `EventDate mit Id ${req.params.eventDateId} nicht gefunden.`,
+        });
     }
-    eventDate
-      .update(req.body)
-      .then(
-        (eventDate) => {
-          res.status(200).json(eventDate);
-        },
-        (err) => next(err)
-      )
-      .catch((err) => next(err));
-  });
+    const updated = await eventDate.update(req.body);
+    res.status(200).json(updated);
+  } catch (err) {
+    next(err);
+  }
 };
 
-//delete a eventDate by Id
-exports.deleteEventDateById = (req, res, next) => {
-  let eventDateId = req.params.eventDateId;
-
-  EventDates.findByPk(eventDateId).then((eventDate) => {
+// EventDate löschen
+exports.deleteEventDateById = async (req, res, next) => {
+  try {
+    const eventDate = await EventDates.findByPk(req.params.eventDateId);
     if (!eventDate) {
-      res.status(200).json({ success: true, message: `No EventDate with Id ${eventDateId} found.` });
-      return;
+      return res
+        .status(404)
+        .json({
+          message: `EventDate mit Id ${req.params.eventDateId} nicht gefunden.`,
+        });
     }
-    eventDate.destroy();
-    res.status(200).json({ success: true, message: `EventDate with Id ${eventDateId} deleted.` });
-  });
+    await eventDate.destroy();
+    res
+      .status(200)
+      .json({
+        message: `EventDate mit Id ${req.params.eventDateId} gelöscht.`,
+      });
+  } catch (err) {
+    next(err);
+  }
 };
