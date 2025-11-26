@@ -8,14 +8,14 @@ const { isAllowedToHandleSportsById, isAllowedToCreateSports } = require("../mid
 sportRouter.use(express.json());
 
 sportRouter
-  .route("/api/v1/sports", sportController.index)
+  .route("/", sportController.index)
   .get(sportController.getAllSports)
   .post(isLoggedIn, isAllowedToCreateSports, sportController.createSport)
   .put(isLoggedIn, sportController.updateSport) //Not supported
   .delete(isLoggedIn, sportController.deleteSports);//Not supported
 
 sportRouter
-  .route("/api/v1/sports/:sportId")
+  .route("/:sportId")
   .get(sportController.getSportById)
   .post(isLoggedIn, sportController.createSportWithId) //Not supported
   .put(isLoggedIn, isAllowedToHandleSportsById("update"), sportController.updateSportById)

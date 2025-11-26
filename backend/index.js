@@ -1,9 +1,6 @@
-"use strict";
-
 /**
  * Projekt: sportEventsServer
  * Startpunkt/Entry-File für den Server
- * Zur automatischen Codeformatierung: STRG + K + F / STRG + K + D
  */
 
 // Modul-Importe
@@ -17,20 +14,8 @@ const cookieParser = require("cookie-parser");
 const sequelize = require("./services/database");
 const variables = require("./config/variables"); // Umgebungsvariablen (Port etc.)
 
-// Import Router
-const authRouter = require("./routes/authRouter");
-const userRouter = require("./routes/userRouter");
-const refreshTokenRouter = require("./routes/refreshTokenRouter");
-const roleRouter = require("./routes/roleRouter");
-const countryRouter = require("./routes/countryRouter");
-const teamRouter = require("./routes/teamRouter");
-const sportRouter = require("./routes/sportRouter");
-const sportEventRouter = require("./routes/sportEventRouter");
-const eventDateRouter = require("./routes/eventDateRouter");
-const raceRouter = require("./routes/raceRouter");
-const courseRouter = require("./routes/courseRouter");
-const sendMailRouter = require("./routes/sendMailRouter");
-// const authMiddleware = require("./middlewares/auth"); // aktuell auskommentiert
+// Import MainRouter
+const mainRouter = require("./routes/mainRouter"); // Pfad ggf. anpassen: './router/mainRouter'
 
 // App-Initialisierung
 const app = express();
@@ -47,23 +32,8 @@ app.use(logger("dev")); // API-Logging
 app.use(express.json()); // Body-Parser für JSON
 app.use(cookieParser()); // Cookies auslesen
 
-// API-Routing
-app.use(authRouter);
-app.use(userRouter);
-app.use(refreshTokenRouter);
-
-// Zugangsschutz-Middleware für nachfolgende Routen (aktivieren falls nötig)
-// app.use(authMiddleware.isLoggedIn);
-
-app.use(roleRouter);
-app.use(countryRouter);
-app.use(teamRouter);
-app.use(sportRouter);
-app.use(sportEventRouter);
-app.use(eventDateRouter);
-app.use(raceRouter);
-app.use(courseRouter);
-app.use(sendMailRouter);
+// API-Routing via MainRouter
+app.use(mainRouter);
 
 // Root-Route für Status oder Willkommensnachricht
 app.get("/", (req, res) => {
@@ -72,7 +42,7 @@ app.get("/", (req, res) => {
     .json({ message: "API läuft. Endpunkte siehe Dokumentation." });
 });
 
-// 404-Handler
+// 404-Handler (für alle nicht erfassten Routen)
 app.use((req, res, next) => {
   const error = new Error("Resource not found. Please check your request url.");
   error.status = 404;
@@ -95,7 +65,7 @@ app.listen(PORT, () => {
 });
 
 /**
- * Optional: Datenbank-Sync mit Anpassung für Entwicklungsumgebung
+ * Optional: Datenbank-Sync für Entwicklungsumgebung
  *
  * sequelize.sync({ alter: true })
  *   .then(() => console.log("Datenbank synchronisiert."))

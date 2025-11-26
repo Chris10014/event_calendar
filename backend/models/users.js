@@ -1,9 +1,25 @@
-"use strict";
-
 const { Model, DataTypes } = require("sequelize");
 
+// Exportiere eine Factory-Funktion, die das Model mit der sequelize-Instanz erstellt
 module.exports = (sequelize) => {
-  class Users extends Model {}
+  class Users extends Model {
+    // Assoziationen definieren, werden in models/index.js aufgerufen
+    static associate(models) {
+      // Jeder User gehört zu genau einer Rolle über role_id
+      Users.belongsTo(models.Roles, {
+        foreignKey: "role_id",
+        as: "role",
+      });
+
+      // Jeder User kann viele Teams haben über eine Zwischentabelle users_have_teams
+      Users.belongsToMany(models.Teams, {
+        through: models.UsersHaveTeams,
+        foreignKey: "user_id",
+        otherKey: "team_id",
+        as: "teams",
+      });
+    }
+  }
 
   Users.init(
     {
@@ -85,7 +101,9 @@ module.exports = (sequelize) => {
       sequelize,
       modelName: "Users",
       tableName: "users",
-      timestamps: false,
+      timestamps: true,
+      createdAt: "created_at",
+      updatedAt: "updated_at",
     }
   );
 

@@ -10,7 +10,7 @@ const authMiddleware = require("../middlewares/auth");
 sportEventRouter.use(express.json());
 
 sportEventRouter
-  .route("/api/v1/sportEvents", sportEventController.index)
+  .route("/", sportEventController.index)
   .options(cors.corsWithOptions, (req, res) => {
     res.sendStatus(200);
   })
@@ -20,7 +20,7 @@ sportEventRouter
   .delete(cors.corsWithOptions, authMiddleware.isLoggedIn, sportEventController.deleteSportEvents);//Not supported
 
 sportEventRouter
-  .route("/api/v1/sportEvents/:sportEventId")
+  .route("/:sportEventId")
   .options(cors.corsWithOptions, (req, res) => {
     res.sendStatus(200);
   })

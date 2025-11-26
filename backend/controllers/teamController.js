@@ -1,14 +1,15 @@
 "use strict";
 
-const Teams = require("../models/teams");
-const Countries = require("../models/countries");
-const Users = require("../models/users");
+const db = require("../models");
+const Teams = db.Teams;
+const Countries = db.Countries;
+const Users = db.Users;
 const mailer = require("../services/mailer");
 const variables = require("../config/variables");
 const { getNumberOfTeamMembers } = require("./utils");
 
 //index
-exports.index = (res, req, next) => {
+exports.index = (req, res, next) => {
   res.sendStatus(200);
 };
 
@@ -16,12 +17,12 @@ exports.index = (res, req, next) => {
 exports.getAllTeams = (req, res, next) => {
   Teams.findAll({
     where: req.query,
-    include: [{ model: Countries }],
+    include: [{ model: Countries, as: "country" }],
   })
-  .then((teams) => {
-    return res.status(200).json(teams);
-  })
-  .catch((err) => next(err));
+    .then((teams) => {
+      return res.status(200).json(teams);
+    })
+    .catch((err) => next(err));
 };
 
 //create a new Team
@@ -75,10 +76,10 @@ exports.deleteTeams = (req, res, next) => {
 //get one Team by Id without members
 exports.getTeamById = (req, res, next) => {
   Teams.findByPk(req.params.teamId, {
-    include: [{ model: Countries }],
+    include: [{ model: Countries, as: "country" }],
   })
     .then((team) => {
-      return res(200).json(team);
+      return res.status(200).json(team);
     })
     .catch((err) => next(err));
 };
@@ -179,7 +180,7 @@ exports.addMemberToTeam = (req, res, next) => {
                 .then(() => {
                   Teams.findByPk(teamId, {
                     include: {
-                      model: Users,
+                      model: Users, as: 'users',
                       where: { id: userId },
                     },
                   }).then((team) => {
@@ -293,58 +294,87 @@ exports.askForTeamAdmission = (req, res, next) => {
   const userId = req.user.id;
 
   Teams.findOne({
-    include: { model: Users },
+    include: { model: Users, as: "users" },
     where: { id: teamId },
   })
     .then((team) => {
       if (!team) {
-        const error = new Error(`Team with id ${teamId} not found. Please check the id and the team name.`);
+        const error = new Error(
+          `Team with id ${teamId} not found. Please check the id and the team name.`
+        );
         error.status = 404;
         error.title = "Unknown team";
         error.instance = `${req.method} ${req.originalUrl}`;
         return next(error);
       }
-      const member = team.users.filter((member) => member.users_have_teams.user_id == userId)[0];
+      const member = team.users.filter(
+        (member) => member.users_have_teams.user_id == userId
+      )[0];
 
       if (member && member.users_have_teams.admitted === true) {
-        res.status(200).json({ success: true, title: "Asked for admission", message: `You are already member of the team ${team.team_name}.` });
+        res.status(200).json({
+          success: true,
+          title: "Asked for admission",
+          message: `You are already member of the team ${team.team_name}.`,
+        });
         return;
       }
       if (member && member.users_have_teams.admitted === false) {
-        res.status(200).json({ success: true, title: "Asked for admission", message: `You have already asked for admission to team ${team.team_name}. But admission isn't confirmed yet.` });
+        res.status(200).json({
+          success: true,
+          title: "Asked for admission",
+          message: `You have already asked for admission to team ${team.team_name}. But admission isn't confirmed yet.`,
+        });
         return;
       }
-      team
-        .addUser(req.user)
-        .then(() => {
-          //find team captains
-          const teamCaptains = team.users.filter((member) => member.users_have_teams.team_captain === true);
-          if (teamCaptains.length == 0) {
-            team.addUsers(req.user, { through: { admitted: true, team_captain: true } });
-            return res.status(201).json({ success: true, title: "Asked for Admission", message: `${team.team_name} has no members. Therefore admission confirmed automatically for team ${team.team_name} and user ${req.user.id} became team captain.` });
-          }
-
-          mailer.askForTeamAdmission(req.user, team, ({ err, info }) => {
-            if (err) {
-              console.log("err: ", err);
-              if (err.becomeTeamCaptain) {
-                //Team has no team captain
-                team.addUsers(req.user, { through: { admitted: true, team_captain: true } });
-                return res.status(201).json({ success: true, title: "Asked for Admission", message: `${team.team_name} has still no members. Therefore admission confirmed automatically for team ${team.team_name} and user ${req.user.id} became team captain.` });
-              } else {
-                const error = new Error(`Mail to ask for admission wasn't send.`);
-                error.status = 400;
-                error.title = "Mail not send";
-                error.instance = `${req.method} ${req.originalUrl}`;
-                error.resendAskForAdmissionLink = `${variables.base_url}:${variables.port}/api/V1/askForAdmission/${req.user.id}/${team.id}`;
-                error.error = err;
-                next(error);
-                return;
-              }
-            }
-            return res.status(201).json({ success: true, title: "Admission confirmed", message: `E-mail(s) to ask for admission to team ${team.team_name} send to ${info.eMailCounter} team captain(s)`, eMailCounter: info.eMailCounter });
+      team.addUser(req.user).then(() => {
+        //find team captains
+        const teamCaptains = team.users.filter(
+          (member) => member.users_have_teams.team_captain === true
+        );
+        if (teamCaptains.length == 0) {
+          team.addUsers(req.user, {
+            through: { admitted: true, team_captain: true },
           });
-        })
+          return res.status(201).json({
+            success: true,
+            title: "Asked for Admission",
+            message: `${team.team_name} has no members. Therefore admission confirmed automatically for team ${team.team_name} and user ${req.user.id} became team captain.`,
+          });
+        }
+
+        mailer.askForTeamAdmission(req.user, team, ({ err, info }) => {
+          if (err) {
+            console.log("err: ", err);
+            if (err.becomeTeamCaptain) {
+              //Team has no team captain
+              team.addUsers(req.user, {
+                through: { admitted: true, team_captain: true },
+              });
+              return res.status(201).json({
+                success: true,
+                title: "Asked for Admission",
+                message: `${team.team_name} has still no members. Therefore admission confirmed automatically for team ${team.team_name} and user ${req.user.id} became team captain.`,
+              });
+            } else {
+              const error = new Error(`Mail to ask for admission wasn't send.`);
+              error.status = 400;
+              error.title = "Mail not send";
+              error.instance = `${req.method} ${req.originalUrl}`;
+              error.resendAskForAdmissionLink = `${variables.base_url}:${variables.port}/api/V1/askForAdmission/${req.user.id}/${team.id}`;
+              error.error = err;
+              next(error);
+              return;
+            }
+          }
+          return res.status(201).json({
+            success: true,
+            title: "Admission confirmed",
+            message: `E-mail(s) to ask for admission to team ${team.team_name} send to ${info.eMailCounter} team captain(s)`,
+            eMailCounter: info.eMailCounter,
+          });
+        });
+      });
     })
     .catch((err) => next(err));
 };
@@ -364,7 +394,7 @@ exports.confirmTeamAdmission = (req, res, next) => {
         return next(err);
       }
       Teams.findByPk(teamId, {
-        include: [{ model: Users, where: { id: userId } }],
+        include: [{ model: Users, as: "users", where: { id: userId } }],
       }).then((team) => {
         if (!team) {
           const err = new Error(`Team with id ${teamId} doesn't exist.`);
@@ -374,7 +404,9 @@ exports.confirmTeamAdmission = (req, res, next) => {
           return next(err);
         }
         //Check if user is already member of the team
-        const membership = team.users.filter((user) => user.users_have_teams.user_id == userId)[0];
+        const membership = team.users.filter(
+          (user) => user.users_have_teams.user_id == userId
+        )[0];
         if (!membership) {
           const err = new Error(`User did not ask for admission to the team.`);
           err.status = 400;
@@ -383,16 +415,25 @@ exports.confirmTeamAdmission = (req, res, next) => {
           return next(err);
         }
         if (membership.users_have_teams.admitted === true) {
-          return res.status(200).json({ success: true, title: "Admission confirmed", message: `User is already member of the team ${team.team_name}.`, team: team });
+          return res
+            .status(200)
+            .json({
+              success: true,
+              title: "Admission confirmed",
+              message: `User is already member of the team ${team.team_name}.`,
+              team: team,
+            });
         }
         //update team membership
         team.addUsers(user, { through: { admitted: true } }).then(() => {
           Teams.findByPk(teamId, {
-            include: { model: Users, where: { id: userId } },
+            include: { model: Users, as: "users", where: { id: userId } },
           }).then((team) => {
             mailer.sendTeamAdmission(user, team, ({ err, info }) => {
               if (err) {
-                const error = new Error(`Mail to confirm admission wasn't send. But the user is now member of the team anyway.`);
+                const error = new Error(
+                  `Mail to confirm admission wasn't send. But the user is now member of the team anyway.`
+                );
                 error.status = 400;
                 error.title = "Mail not send";
                 error.instance = `${req.method} ${req.originalUrl}`;
@@ -400,7 +441,12 @@ exports.confirmTeamAdmission = (req, res, next) => {
                 next(error);
                 return;
               }
-              return res.status(201).json({ success: true, title: "Admission confirmed", message: `E-mail about confirmation of the admission to team ${team.team_name} send to ${user.first_name} ${user.last_name}`, team: team });
+              return res.status(201).json({
+                success: true,
+                title: "Admission confirmed",
+                message: `E-mail about confirmation of the admission to team ${team.team_name} send to ${user.first_name} ${user.last_name}`,
+                team: team,
+              });
             });
           });
         });
@@ -424,7 +470,7 @@ exports.rejectTeamAdmission = (req, res, next) => {
         return next(err);
       }
       Teams.findByPk(teamId, {
-        include: [{ model: Users }],
+        include: [{ model: Users, as: "users" }],
       }).then((team) => {
         if (!team) {
           const err = new Error(`Team with id ${teamId} doesn't exist.`);
@@ -434,7 +480,9 @@ exports.rejectTeamAdmission = (req, res, next) => {
           return next(err);
         }
         //Check if user is already member of the team
-        const membership = team.users.filter((user) => user.users_have_teams.user_id == userId)[0];
+        const membership = team.users.filter(
+          (user) => user.users_have_teams.user_id == userId
+        )[0];
         if (!membership) {
           const err = new Error(`User did not ask for admission to the team.`);
           err.status = 400;
@@ -448,7 +496,9 @@ exports.rejectTeamAdmission = (req, res, next) => {
           .then(() => {
             mailer.sendRejectAdmission(user, team, ({ err, info }) => {
               if (err) {
-                const error = new Error(`Mail to reject admission wasn't send. But the admission was rejected anyway.`);
+                const error = new Error(
+                  `Mail to reject admission wasn't send. But the admission was rejected anyway.`
+                );
                 error.status = 400;
                 error.title = "Mail not send";
                 error.instance = `${req.method} ${req.originalUrl}`;
@@ -456,7 +506,13 @@ exports.rejectTeamAdmission = (req, res, next) => {
                 next(error);
                 return;
               }
-              return res.status(201).json({ success: true, title: "Admission rejected", message: `E-mail about rejection of the admission to team ${team.team_name} send to ${user.first_name} ${user.last_name}.` });
+              return res
+                .status(201)
+                .json({
+                  success: true,
+                  title: "Admission rejected",
+                  message: `E-mail about rejection of the admission to team ${team.team_name} send to ${user.first_name} ${user.last_name}.`,
+                });
             });
           });
       });

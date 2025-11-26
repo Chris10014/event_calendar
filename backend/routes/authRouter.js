@@ -1,18 +1,32 @@
-"use strict"
-
 const express = require("express");
-const { registerUser, loginUser, logoutUser, deleteUserAccount, activateAccount, resendActivationLink } = require("../controllers/authController");
-const { validateRegistrationData } = require("../middlewares/dataInputValidation.js");
+
+// Import aller benötigten Controllerfunktionen
+const {
+  registerUser,
+  loginUser,
+  logoutUser,
+  deleteUserAccount,
+  activateAccount,
+  resendActivationLink,
+} = require("../controllers/authController");
+
+// Import Middleware für Validierung und Authentifizierung
+const {
+  validateRegistrationData,
+} = require("../middlewares/dataInputValidation.js");
 const { isLoggedIn } = require("../middlewares/auth");
+
 const authRouter = express.Router();
+
 authRouter.use(express.json());
 
+// Definition der Auth-Routen mit Middlewares und Controllern
 authRouter
-  .post("/api/v1/register", validateRegistrationData, registerUser)
-  .post("/api/v1/login", loginUser)
-  .get("/api/v1/logout", isLoggedIn, logoutUser)
-  .get("/api/v1/deleteAccount/:userId?", isLoggedIn, deleteUserAccount)
-  .get("/api/v1/activate/:userId/:activationToken", activateAccount)
-  .get("/api/v1/activationLink/:email?", resendActivationLink)
+  .post("/register", validateRegistrationData, registerUser)
+  .post("/login", loginUser)
+  .get("/logout", isLoggedIn, logoutUser)
+  .get("/deleteAccount/:userId?", isLoggedIn, deleteUserAccount)
+  .get("/activate/:userId/:activationToken", activateAccount)
+  .get("/activationLink/:email?", resendActivationLink);
 
 module.exports = authRouter;

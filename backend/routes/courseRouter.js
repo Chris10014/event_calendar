@@ -17,7 +17,7 @@ courseRouter.use(express.json());
 
 // Routen für Collection "Courses"
 courseRouter
-  .route("/api/v1/courses")
+  .route("/")
   // GET: Alle Kurse abrufen
   .get(courseController.getAllCourses)
 
@@ -35,7 +35,7 @@ courseRouter
 
 // Routen für einzelne Kurse anhand ihrer ID
 courseRouter
-  .route("/api/v1/courses/:courseId")
+  .route("/:courseId")
   // GET: Kursdetails anhand Kurs-ID abrufen
   .get(courseController.getCourseById)
 

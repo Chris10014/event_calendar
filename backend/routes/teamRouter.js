@@ -1,44 +1,71 @@
-"use strict"
+"use strict";
 
 const express = require("express");
 const teamController = require("../controllers/teamController");
+const { isLoggedIn, isTeamCaptain } = require("../middlewares/auth");
+const {
+  isAllowedToHandleTeamsById,
+} = require("../middlewares/accessControls/teamsResource");
+
 const teamRouter = express.Router();
-const { isLoggedIn, isTeamCaptain }= require("../middlewares/auth");
-const { isAllowedToHandleTeamsById } = require("../middlewares/accessControls/teamsResource");
+
 teamRouter.use(express.json());
 
+// Collection-Routen
 teamRouter
-  .route("/api/v1/teams", teamController.index)
+  .route("/")
   .get(teamController.getAllTeams)
   .post(isLoggedIn, teamController.createTeam)
-  .put(isLoggedIn, teamController.updateTeam) //Not supported
-  .delete(isLoggedIn, teamController.deleteTeams);//Not supported
+  .put(isLoggedIn, (req, res) =>
+    res.status(403).send("PUT operation not supported on /teams")
+  )
+  .delete(isLoggedIn, (req, res) =>
+    res.status(403).send("DELETE operation not supported on /teams")
+  );
 
+// Einzel-Routen
 teamRouter
-  .route("/api/v1/teams/:teamId")
+  .route("/:teamId")
   .get(teamController.getTeamById)
-  .post(isLoggedIn, teamController.createTeamWithId) //Not supported
-  .put(isLoggedIn, isAllowedToHandleTeamsById("update"), teamController.updateTeamById)
-  .delete(isLoggedIn, isAllowedToHandleTeamsById("delete"), teamController.deleteTeamById);
+  .post(isLoggedIn, (req, res) =>
+    res.status(403).send("POST operation not supported on /teams/:teamId")
+  )
+  .put(
+    isLoggedIn,
+    isAllowedToHandleTeamsById("update"),
+    teamController.updateTeamById
+  )
+  .delete(
+    isLoggedIn,
+    isAllowedToHandleTeamsById("delete"),
+    teamController.deleteTeamById
+  );
 
-teamRouter
-  .route("/api/v1/addMember/:teamId/:userId")
-  .get(isLoggedIn, isTeamCaptain, teamController.addMemberToTeam);
-
-teamRouter
-  .route("/api/v1/removeMember/:teamId/:userId")
-  .get(isLoggedIn, isTeamCaptain, teamController.removeMemberFromTeam);
-
-teamRouter
-.route("/api/v1/askForAdmission/:teamId/:userId")
-.get(isLoggedIn, teamController.askForTeamAdmission);
-
-teamRouter
-.route("/api/v1/confirmAdmission/:teamId/:userId")
-.get(teamController.confirmTeamAdmission);
-
-teamRouter
-.route("/api/v1/rejectAdmission/:teamId/:userId")
-.get(teamController.rejectTeamAdmission);
+// Spezielle Funktionen, Pfade ohne /api/v1 im Router, mit Basis-Pfad in mainRouter
+teamRouter.get(
+  "/addMember/:teamId/:userId",
+  isLoggedIn,
+  isTeamCaptain,
+  teamController.addMemberToTeam
+);
+teamRouter.get(
+  "/removeMember/:teamId/:userId",
+  isLoggedIn,
+  isTeamCaptain,
+  teamController.removeMemberFromTeam
+);
+teamRouter.get(
+  "/askForAdmission/:teamId/:userId",
+  isLoggedIn,
+  teamController.askForTeamAdmission
+);
+teamRouter.get(
+  "/confirmAdmission/:teamId/:userId",
+  teamController.confirmTeamAdmission
+);
+teamRouter.get(
+  "/rejectAdmission/:teamId/:userId",
+  teamController.rejectTeamAdmission
+);
 
 module.exports = teamRouter;

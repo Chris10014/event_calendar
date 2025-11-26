@@ -9,14 +9,10 @@ const countryRouter = express.Router();
 countryRouter.use(express.json());
 
 /**
- * Routen für /api/v1/countries
- * - OPTIONS: CORS Preflight
- * - GET: Alle Länder abrufen
- * - POST: Neues Land erstellen (nur für eingeloggte Nutzer)
- * - PUT, DELETE: Nicht unterstützt auf Root-Route
+ * Routen für /api/v1/countries (Basis-Pfad wird im mainRouter gemountet!)
  */
 countryRouter
-  .route("/api/v1/countries")
+  .route("/")
   .options(cors.corsWithOptions, (req, res) => {
     res.sendStatus(200);
   })
@@ -38,14 +34,10 @@ countryRouter
   ); // Nicht unterstützt
 
 /**
- * Routen für /api/v1/countries/:countryId
- * - GET: Einzelnes Land abrufen
- * - POST: Nicht unterstützt auf Einzeleintrag
- * - PUT: Land aktualisieren (auth)
- * - DELETE: Land löschen (auth)
+ * Routen für einzelne Länder: /api/v1/countries/:countryId
  */
 countryRouter
-  .route("/api/v1/countries/:countryId")
+  .route("/:countryId")
   .get(cors.cors, countryController.getCountryById)
   .post(
     cors.corsWithOptions,

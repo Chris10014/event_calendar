@@ -16,7 +16,7 @@ roleRouter.use(express.json());
  * - PUT, DELETE auf Root: nicht unterstützt (Status 403)
  */
 roleRouter
-  .route("/api/v1/roles")
+  .route("/")
   .get(authMiddleware.isLoggedIn, roleController.getAllRoles)
   .post(
     authMiddleware.isLoggedIn,
@@ -41,7 +41,7 @@ roleRouter
  * - DELETE: Rolle löschen (auth + Rechte)
  */
 roleRouter
-  .route("/api/v1/roles/:roleId")
+  .route("/:roleId")
   .get(
     authMiddleware.isLoggedIn,
     isAllowedToHandleRolesById("read"),

@@ -19,7 +19,7 @@ raceRouter.use(express.json());
  * PUT, DELETE: Nicht unterstützt (403)
  */
 raceRouter
-  .route("/api/v1/races")
+  .route("/")
   .options(cors.corsWithOptions, (req, res) => res.sendStatus(200))
   .get(cors.cors, raceController.getAllRaces)
   .post(
@@ -38,7 +38,7 @@ raceRouter
  * PUT, DELETE: Auth + Rechte erforderlich
  */
 raceRouter
-  .route("/api/v1/races/:raceId")
+  .route("/:raceId")
   .options(cors.corsWithOptions, (req, res) => res.sendStatus(200))
   .get(cors.cors, raceController.getRaceById)
   .post(authMiddleware.isLoggedIn, raceController.createRaceWithId) // 403 not supported

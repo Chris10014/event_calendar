@@ -13,7 +13,7 @@ const transport = nodemailer.createTransport({
 
 exports.sendActivationLink = async (email, userId, activationToken, firstName, randomPw = null, callback) => {
   const tokenExpiresAt = new Date(activationToken.split(".")[1] * 1000).toLocaleString("de-DE"); //new Date(timestamp must be in milliseconds)
-  const activationLink = `${variables.base_url}:${variables.port}/api/v1/activate/${userId}/${activationToken}`;
+  const activationLink = `${variables.base_url}:${variables.port}/api/v1/auth/activate/${userId}/${activationToken}`;
 
   
     var pwText = (randomPw !== null) 

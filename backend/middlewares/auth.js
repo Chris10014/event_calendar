@@ -1,130 +1,122 @@
-"use strict"
+"use strict";
 
 const jwt = require("jsonwebtoken");
 const variables = require("../config/variables");
-const Users = require("../models/users");
-const Roles = require("../models/roles");
-const Teams = require("../models/teams");
-const { getNumberOfTeamMembers } = require("../controllers/utils");
+const { Users, Roles, Teams } = require("../models");
 
 module.exports = {
+  /**
+   * Prüft, ob ein gültiger JWT Access-Token im Authorization-Header enthalten ist.
+   * Wenn gültig, wird der referenzierte User inkl. Rolle und Teams geladen und in req.user gespeichert.
+   * @param req
+   * @param res
+   * @param next
+   */
   isLoggedIn: (req, res, next) => {
     const authHeader = req.headers["authorization"];
-    const accessToken = authHeader && authHeader.split(" ")[1]; //Equal to if(authHeader) { ... }
+    const accessToken = authHeader && authHeader.split(" ")[1];
 
-    if (accessToken == null) {
-      const error = new Error("The access token isn't present in your request.");
+    if (!accessToken) {
+      const error = new Error(
+        "The access token isn't present in your request."
+      );
       error.status = 401;
       error.title = "Access token missing";
-      error.instance = req.method + " " + req.originalUrl;
+      error.instance = `${req.method} ${req.originalUrl}`;
       return next(error);
     }
-    jwt.verify(accessToken, variables.authentication.access_token_secret, (err, user) => {
-      if (err) {
-        const error = new Error("Your access token is not valid. Login again.");
-        error.status = 403;
-        error.title = "Invalid access token";
-        error.instance = `${req.method} ${req.originalUrl}`;
-        error.error = err;
-        return next(error);
+
+    jwt.verify(
+      accessToken,
+      variables.authentication.access_token_secret,
+      (err, decoded) => {
+        if (err) {
+          const error = new Error(
+            "Your access token is not valid. Login again."
+          );
+          error.status = 403;
+          error.title = "Invalid access token";
+          error.instance = `${req.method} ${req.originalUrl}`;
+          error.error = err;
+          return next(error);
+        }
+
+        // Lade User-Daten inklusive Rolle und Teams, Passwort wird ausgeschlossen
+        Users.findByPk(decoded.id, {
+          include: [
+            { model: Roles, as: "role" },
+            { model: Teams, as: "teams" },
+          ],
+          attributes: { exclude: ["password"] },
+        })
+          .then((user) => {
+            if (!user) {
+              const error = new Error("User not found.");
+              error.status = 404;
+              error.title = "User not found";
+              return next(error);
+            }
+            req.user = user; // setze User-Daten ins Request-Objekt
+            next();
+          })
+          .catch(next);
       }
-      Users.findByPk(user.id, {
-        include: [{ model: Roles }],
-        attributes: {
-          exclude: ["password"],
-        },
-      }).then((user) => {
-        req.user = user; //binds the logged in user req.user object
-        console.log("isLoggedIn: ", req.user.id);
-        next();
-        return;
-      });
-    });
+    );
   },
 
   /**
-   * Middleware to set authorization for routes
-   * @param {string} roleName role name to call a route (case insensitive for role name)
-   * @returns {*} next() when the user is authorized to call and throws an error 400 if not
+   * Middleware zum Prüfen, ob der angemeldete User Team Captain eines Teams ist.
+   * Erwartet, dass req.user bereits gesetzt ist.
+   * @param req
+   * @param res
+   * @param next
+   */
+  isTeamCaptain: (req, res, next) => {
+    if (!req.user) {
+      const error = new Error("User is not authenticated.");
+      error.status = 401;
+      error.title = "Unauthorized";
+      return next(error);
+    }
+
+    // Prüfe, ob Nutzer in einem der Teams Team-Captain ist
+    const isCaptain = req.user.teams.some(
+      (team) =>
+        team.users_have_teams && team.users_have_teams.team_captain === true
+    );
+
+    if (!isCaptain) {
+      const error = new Error("User is not team captain.");
+      error.status = 403;
+      error.title = "Forbidden";
+      return next(error);
+    }
+
+    next();
+  },
+
+  /**
+   * Middleware zum Rollen-Checking
+   * @param roleName Name der Rolle die erwartet wird (z.B. "admin")
+   * @returns Middleware-Funktion
    */
   hasRole: (roleName) => {
     return (req, res, next) => {
-      if (!roleName || roleName === null) {
-        const error = new Error("A role name must be provided.");
-        error.status = 400;
-        error.title = "Empty request";
-        error.instance = req.originalUrl;
+      if (!req.user) {
+        const error = new Error("User is not authenticated.");
+        error.status = 401;
+        error.title = "Unauthorized";
         return next(error);
       }
-      Users.findByPk(req.user.id, {
-        include: [{ model: Roles }],
-        attributes: {
-          exclude: ["password"],
-        },
-      })
-        .then((user) => {
-          if (!user) {
-            const error = new Error(`User id ${req.user.id} not found.`);
-            error.status = 400;
-            error.title = "Unknown user";
-            error.instance = req.originalUrl;
-            return next(error);
-          }
-          const role = user.role.name.toLowerCase() === roleName.toLowerCase();
-          if (!role || role === null) {
-            const error = new Error("You are not authorized to perform this operation. Ask your admin to grant you the appropriate role.");
-            error.status = 401;
-            error.title = "Unauthorized";
-            error.instance = req.method + " " + req.originalUrl;
-            return next(error);
-          }
-          next();
-          return;
-        })
-        .catch((error) => next(error));
-    };
-  },
-
-  /**
-   * Middleware to check if a user is team captain of the team
-   * @param {integer} req.params.teamId
-   * @param {integer} req.params.userId optional
-   * @param {*} next
-   *
-   * @return {*} next() || next(err)
-   */
-  isTeamCaptain: (req, res, next) => {
-    const teamId = req.params.teamId;
-    const userId = req.user.id;
-    
-    Users.findByPk(userId, {
-      include: [
-        {
-          model: Teams,
-          where: { id: teamId },
-          through: { where: { team_captain: true } },
-        },
-      ],
-    }).then((user) => {
-      if (
-        user //User is team captain
-        || (!user && req.params.userId && req.params.userId == userId && req.originalUrl.includes("removeMember")) //User removes himself from the team
-      ) {
-        return next();
+      if (!req.user.role || req.user.role.name !== roleName) {
+        const error = new Error(
+          `User does not have required role: ${roleName}`
+        );
+        error.status = 403;
+        error.title = "Forbidden";
+        return next(error);
       }
-
-     getNumberOfTeamMembers(teamId).then((numberOfMembers) => {
-        //To admitt the first user to a team when not even a captain exists. This first member will become team captain.
-        if (numberOfMembers == 0 && req.params.userId && req.params.userId == userId && req.originalUrl.includes("addMember")) {
-          return next();
-        } else {
-          const err = new Error(`The user with id ${req.user.id} is not allowed to perform this operation. Because he is not a team captain or not even a member of the team with id ${teamId} or the team doesn't exist.`);
-          err.status = 403;
-          err.title = "Unauthorized";
-          err.instance = `${req.method} ${req.originalUrl}`;
-          return next(err);
-        }
-      });      
-    });
+      next();
+    };
   },
 };
