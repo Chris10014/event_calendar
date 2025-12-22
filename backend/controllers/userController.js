@@ -8,7 +8,7 @@ const Teams = db.Teams;
 
 const mailer = require("../services/mailer");
 const utils = require("./utils");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const crypto = require("crypto");
 const { rolePermissions } = require("../permissions/rolePermissions");
 

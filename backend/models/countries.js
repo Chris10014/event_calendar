@@ -18,7 +18,7 @@ module.exports = (sequelize) => {
         allowNull: false,
       },
       phone_code: {
-        type: DataTypes.INTEGER,
+        type: DataTypes.STRING,
         allowNull: true,
       },
       country_name_en: {

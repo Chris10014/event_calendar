@@ -1,7 +1,6 @@
 const express = require("express");
 
 // Importiere alle Subrouter aus dem aktuellen Verzeichnis 'routes'
-// Da diese Datei im 'routes'-Ordner liegt, erfolgt der Import relativ zu diesem Ordner
 const countryRouter = require("./countryRouter");
 const teamRouter = require("./teamRouter");
 const userRouter = require("./userRouter");
@@ -13,16 +12,13 @@ const eventDateRouter = require("./eventDateRouter");
 const raceRouter = require("./raceRouter");
 const courseRouter = require("./courseRouter");
 const sendMailRouter = require("./sendMailRouter");
+const refreshTokenRouter = require("./refreshTokenRouter"); // ✅ Neu hinzugefügt
 
 // Erzeuge eine neue Router-Instanz für die Hauptroutenverwaltung
 const mainRouter = express.Router();
 
 /**
  * Montiere die einzelnen Subrouter mit ihren Basis-Pfaden.
- *
- * Beispiel:
- * Der 'countryRouter' behandelt Routen relativ zum Pfad '/api/v1/countries'.
- * So ist die Route '/' im countryRouter unter dem kompletten Pfad '/api/v1/countries' erreichbar.
  */
 mainRouter.use("/api/v1/countries", countryRouter);
 mainRouter.use("/api/v1/teams", teamRouter);
@@ -35,6 +31,6 @@ mainRouter.use("/api/v1/eventdates", eventDateRouter);
 mainRouter.use("/api/v1/races", raceRouter);
 mainRouter.use("/api/v1/courses", courseRouter);
 mainRouter.use("/api/v1/sendmail", sendMailRouter);
+mainRouter.use("/api/v1/auth", refreshTokenRouter); // ✅ /api/v1/refresh
 
-// Exportiere den mainRouter zur Verwendung in der Hauptanwendung (z.B. in index.js)
 module.exports = mainRouter;

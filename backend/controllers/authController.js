@@ -1,7 +1,7 @@
 "use strict";
 
 const { Users, Roles, Teams } = require("../models");
-const bcrypt = require("bcrypt");
+const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const variables = require("../config/variables");
 const mailer = require("../services/mailer");
@@ -214,6 +214,7 @@ exports.activateAccount = async (req, res, next) => {
     }
 
     user.activated = true;
+    user.email_verified = true;
     user.activation_token = null;
     await user.save();
 
